@@ -7,8 +7,8 @@ import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.utils.ScreenUtils;
 
 import java.util.ArrayList;
-import java.util.List;
 
+import io.github.jaklbela.ContactManager;
 import io.github.jaklbela.GameResources;
 import io.github.jaklbela.GameSession;
 import io.github.jaklbela.GameSettings;
@@ -21,6 +21,7 @@ public class GameScreen extends ScreenAdapter {
     Main mainClass;
     ShipObject ship;
     GameSession gameSession;
+    ContactManager contactManager;
     ArrayList<TrashObject> trashArray;
     ArrayList<BulletObject> bulletArray;
 
@@ -30,6 +31,8 @@ public class GameScreen extends ScreenAdapter {
 
         trashArray = new ArrayList<>();
         bulletArray = new ArrayList<>();
+
+        contactManager = new ContactManager(mainClass.world);
 
         ship = new ShipObject(
             GameResources.SHIP_TEXTURE,
@@ -55,6 +58,7 @@ public class GameScreen extends ScreenAdapter {
                 GameSettings.TRASH_WIDTH, GameSettings.TRASH_HEIGHT,
                 mainClass.world);
             trashArray.add(trashObject);
+            System.out.println(trashArray.size());
         }
 
         if (ship.needToShoot()) {
@@ -69,6 +73,9 @@ public class GameScreen extends ScreenAdapter {
 
         updateTrash();
         updateBullet();
+        if (!ship.isAlive()) {
+            System.out.println("Game Over");
+        }
 
         draw();
     }
@@ -97,7 +104,7 @@ public class GameScreen extends ScreenAdapter {
 
     private void updateTrash() {
         for (int i = 0; i < trashArray.size(); i++) {
-            if (!trashArray.get(i).isInFrame()) {
+            if (trashArray.get(i).hasToBeDestroyed()) {
                 mainClass.world.destroyBody(trashArray.get(i).body);
                 trashArray.remove(i--);
             }

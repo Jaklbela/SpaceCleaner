@@ -16,13 +16,14 @@ public class TrashObject extends GameObject {
             width / 2 + paddingHorizontal + (
                 new Random().nextInt(GameSettings.SCR_WIDTH - 2 * paddingHorizontal - width)),
             GameSettings.SCR_HEIGHT + height / 2,
-            width, height, GameSettings.SHIP_BIT, world);
+            width, height, GameSettings.TRASH_BIT, world);
 
+        wasHit = false;
         body.setLinearVelocity(new Vector2(0, -GameSettings.TRASH_VELOCITY));
     }
 
-    public boolean isInFrame() {
-        return getY() + height / 2 > 0;
+    public boolean hasToBeDestroyed() {
+        return wasHit || getY() + height / 2 <= 0;
     }
 
     @Override

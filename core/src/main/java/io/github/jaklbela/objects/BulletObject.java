@@ -11,12 +11,13 @@ public class BulletObject extends GameObject {
     public BulletObject(String texturePath, int x, int y, int width, int height, World world) {
         super(texturePath, x, y, width, height, GameSettings.BULLET_BIT, world);
 
+        wasHit = false;
         body.setLinearVelocity(new Vector2(0, GameSettings.BULLET_VELOCITY));
         body.setBullet(true);
     }
 
     public boolean hasToBeDestroyed() {
-        return getY() - height / 2 > GameSettings.SCR_HEIGHT;
+        return wasHit || getY() - height / 2 > GameSettings.SCR_HEIGHT;
     }
 
     @Override

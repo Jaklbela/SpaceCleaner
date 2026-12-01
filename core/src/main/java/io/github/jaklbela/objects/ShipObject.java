@@ -60,4 +60,8 @@ public class ShipObject extends GameObject {
     public void hit() {
         lives--;
     }
+
+    public boolean isAlive() {
+        return lives > 0;
+    }
 }
