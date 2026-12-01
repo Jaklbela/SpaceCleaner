@@ -6,8 +6,10 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.physics.box2d.Body;
 import com.badlogic.gdx.physics.box2d.BodyDef;
 import com.badlogic.gdx.physics.box2d.CircleShape;
+import com.badlogic.gdx.physics.box2d.Fixture;
 import com.badlogic.gdx.physics.box2d.FixtureDef;
 import com.badlogic.gdx.physics.box2d.World;
+import com.badlogic.gdx.utils.Disposable;
 
 import io.github.jaklbela.GameSettings;
 
@@ -23,6 +25,7 @@ public class GameObject {
         this.width = width;
         this.height = height;
         texture = new Texture(texturePath);
+        this.cBits = cBits;
         body = createBody(x, y, world);
     }
 
@@ -59,8 +62,10 @@ public class GameObject {
         fixtureDef.shape = circleShape;
         fixtureDef.density = 0.1f;
         fixtureDef.friction = 1f;
+        fixtureDef.filter.categoryBits = cBits;
 
-        body.createFixture(fixtureDef);
+        Fixture fixture = body.createFixture(fixtureDef);
+        fixture.setUserData(this);
         circleShape.dispose();
 
         body.setTransform(x * GameSettings.SCALE, y * GameSettings.SCALE, 0);
@@ -68,4 +73,6 @@ public class GameObject {
     }
 
     public void hit() {}
+
+
 }
