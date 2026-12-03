@@ -16,6 +16,11 @@ import io.github.jaklbela.Main;
 import io.github.jaklbela.objects.BulletObject;
 import io.github.jaklbela.objects.ShipObject;
 import io.github.jaklbela.objects.TrashObject;
+import io.github.jaklbela.view.ButtonView;
+import io.github.jaklbela.view.ImageView;
+import io.github.jaklbela.view.LivesView;
+import io.github.jaklbela.view.MovingBackgroundView;
+import io.github.jaklbela.view.TextView;
 
 public class GameScreen extends ScreenAdapter {
     Main mainClass;
@@ -24,6 +29,12 @@ public class GameScreen extends ScreenAdapter {
     ContactManager contactManager;
     ArrayList<TrashObject> trashArray;
     ArrayList<BulletObject> bulletArray;
+
+    MovingBackgroundView movingBackgroundView;
+    ImageView top;
+    LivesView lives;
+    TextView score;
+    ButtonView pause;
 
     public GameScreen(Main mainClass) {
         this.mainClass = mainClass;
@@ -40,6 +51,12 @@ public class GameScreen extends ScreenAdapter {
             GameSettings.SHIP_WIDTH,
             GameSettings.SHIP_HEIGHT,
             mainClass.world);
+
+        movingBackgroundView = new MovingBackgroundView(GameResources.BACKGROUND_TEXTURE);
+        top = new ImageView(0, 1180, GameResources.TOP_TEXTURE);
+        lives = new LivesView(305, 1215);
+        score = new TextView(mainClass.commonWhiteFont, 50, 1215);
+        pause = new ButtonView(605, 1200, 46, 54, GameResources.PAUSE_TEXTURE);
     }
 
     @Override
@@ -71,11 +88,15 @@ public class GameScreen extends ScreenAdapter {
             bulletArray.add(bullet);
         }
 
+        movingBackgroundView.move();
+
         updateTrash();
         updateBullet();
         if (!ship.isAlive()) {
             System.out.println("Game Over");
         }
+        lives.setLeftLives(ship.getLives());
+        score.setText("Score: " + 0);
 
         draw();
     }
@@ -86,9 +107,14 @@ public class GameScreen extends ScreenAdapter {
         ScreenUtils.clear(Color.CLEAR);
 
         mainClass.batch.begin();
+        movingBackgroundView.draw(mainClass.batch);
         ship.draw(mainClass.batch);
         for (TrashObject trash : trashArray) trash.draw(mainClass.batch);
         for (BulletObject bullet : bulletArray) bullet.draw(mainClass.batch);
+        top.draw(mainClass.batch);
+        lives.draw(mainClass.batch);
+        score.draw(mainClass.batch);
+        pause.draw(mainClass.batch);
         mainClass.batch.end();
     }
 

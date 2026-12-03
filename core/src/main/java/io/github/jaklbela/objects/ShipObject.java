@@ -61,6 +61,10 @@ public class ShipObject extends GameObject {
         lives--;
     }
 
+    public int getLives() {
+        return lives;
+    }
+
     public boolean isAlive() {
         return lives > 0;
     }
