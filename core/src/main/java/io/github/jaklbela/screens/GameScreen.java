@@ -12,6 +12,7 @@ import io.github.jaklbela.ContactManager;
 import io.github.jaklbela.GameResources;
 import io.github.jaklbela.GameSession;
 import io.github.jaklbela.GameSettings;
+import io.github.jaklbela.GameState;
 import io.github.jaklbela.Main;
 import io.github.jaklbela.objects.BulletObject;
 import io.github.jaklbela.objects.ShipObject;
@@ -36,6 +37,11 @@ public class GameScreen extends ScreenAdapter {
     TextView score;
     ButtonView pause;
 
+    ImageView fullBlackoutView;
+    TextView pauseTextView;
+    ButtonView homeButton;
+    ButtonView continueButton;
+
     public GameScreen(Main mainClass) {
         this.mainClass = mainClass;
         gameSession = new GameSession();
@@ -57,46 +63,63 @@ public class GameScreen extends ScreenAdapter {
         lives = new LivesView(305, 1215);
         score = new TextView(mainClass.commonWhiteFont, 50, 1215);
         pause = new ButtonView(605, 1200, 46, 54, GameResources.PAUSE_TEXTURE);
+        fullBlackoutView = new ImageView(0, 0, GameResources.PAUSE_BLACKOUT_TEXTURE);
+        pauseTextView = new TextView(mainClass.largeWhiteFont, 282, 842, "Pause");
+        homeButton = new ButtonView(
+            138, 695,
+            200, 70,
+            mainClass.commonBlackFont,
+            GameResources.SHORT_BUTTON_TEXTURE,
+            "Home"
+        );
+        continueButton = new ButtonView(
+            393, 695,
+            200, 70,
+            mainClass.commonBlackFont,
+            GameResources.SHORT_BUTTON_TEXTURE,
+            "Continue"
+        );
     }
 
     @Override
     public void show() {
-        gameSession.startGame();
+        restartGame();
     }
 
     @Override
     public void render(float delta) {
-        mainClass.stepWorld();
         handleInput();
 
-        if (gameSession.shouldSpawnTrash()) {
-            TrashObject trashObject = new TrashObject(
-                GameResources.TRASH_TEXTURE,
-                GameSettings.TRASH_WIDTH, GameSettings.TRASH_HEIGHT,
-                mainClass.world);
-            trashArray.add(trashObject);
-            System.out.println(trashArray.size());
-        }
+        if (gameSession.state == GameState.PLAYING) {
+            if (gameSession.shouldSpawnTrash()) {
+                TrashObject trashObject = new TrashObject(
+                    GameResources.TRASH_TEXTURE,
+                    GameSettings.TRASH_WIDTH, GameSettings.TRASH_HEIGHT,
+                    mainClass.world);
+                trashArray.add(trashObject);
+                System.out.println(trashArray.size());
+            }
 
-        if (ship.needToShoot()) {
-            BulletObject bullet = new BulletObject(
-                GameResources.BULLET_TEXTURE,
-                ship.getX(), ship.getY() + ship.height / 2,
-                GameSettings.BULLET_WIDTH,
-                GameSettings.BULLET_HEIGHT,
-                mainClass.world);
-            bulletArray.add(bullet);
-        }
+            if (ship.needToShoot()) {
+                BulletObject bullet = new BulletObject(
+                    GameResources.BULLET_TEXTURE,
+                    ship.getX(), ship.getY() + ship.height / 2,
+                    GameSettings.BULLET_WIDTH,
+                    GameSettings.BULLET_HEIGHT,
+                    mainClass.world);
+                bulletArray.add(bullet);
+            }
 
-        movingBackgroundView.move();
-
-        updateTrash();
-        updateBullet();
-        if (!ship.isAlive()) {
-            System.out.println("Game Over");
+            movingBackgroundView.move();
+            mainClass.stepWorld();
+            updateTrash();
+            updateBullet();
+            if (!ship.isAlive()) {
+                System.out.println("Game Over");
+            }
+            lives.setLeftLives(ship.getLives());
+            score.setText("Score: " + 0);
         }
-        lives.setLeftLives(ship.getLives());
-        score.setText("Score: " + 0);
 
         draw();
     }
@@ -115,6 +138,14 @@ public class GameScreen extends ScreenAdapter {
         lives.draw(mainClass.batch);
         score.draw(mainClass.batch);
         pause.draw(mainClass.batch);
+
+        if (gameSession.state == GameState.PAUSED) {
+            fullBlackoutView.draw(mainClass.batch);
+            pauseTextView.draw(mainClass.batch);
+            homeButton.draw(mainClass.batch);
+            continueButton.draw(mainClass.batch);
+        }
+
         mainClass.batch.end();
     }
 
@@ -124,7 +155,23 @@ public class GameScreen extends ScreenAdapter {
                 new Vector3(Gdx.input.getX(),
                     Gdx.input.getY(), 0)
             );
-            ship.move(mainClass.touch);
+
+            switch (gameSession.state) {
+                case PLAYING:
+                    if (pause.isPressed(mainClass.touch.x, mainClass.touch.y)) {
+                        gameSession.pauseGame();
+                    }
+                    ship.move(mainClass.touch);
+                    break;
+                case PAUSED:
+                    if (continueButton.isPressed(mainClass.touch.x, mainClass.touch.y)) {
+                        gameSession.resumeGame();
+                    }
+                    if (homeButton.isPressed(mainClass.touch.x, mainClass.touch.y)) {
+                        mainClass.setScreen(mainClass.menuScreen);
+                    }
+                    break;
+            }
         }
     }
 
@@ -146,4 +193,23 @@ public class GameScreen extends ScreenAdapter {
         }
     }
 
+    private void restartGame() {
+        for (int i = 0; i < trashArray.size(); i++) {
+            mainClass.world.destroyBody(trashArray.get(i).body);
+            trashArray.remove(i--);
+        }
+
+        if (ship != null) {
+            mainClass.world.destroyBody(ship.body);
+        }
+
+        ship = new ShipObject(GameResources.SHIP_TEXTURE,
+            GameSettings.SCR_WIDTH / 2,150,
+            GameSettings.SHIP_WIDTH,
+            GameSettings.SHIP_HEIGHT,
+            mainClass.world);
+
+        bulletArray.clear();
+        gameSession.startGame();
+    }
 }

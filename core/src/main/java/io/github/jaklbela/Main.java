@@ -15,6 +15,7 @@ import com.badlogic.gdx.physics.box2d.World;
 import com.badlogic.gdx.utils.ScreenUtils;
 
 import io.github.jaklbela.screens.GameScreen;
+import io.github.jaklbela.screens.MenuScreen;
 
 /** {@link com.badlogic.gdx.ApplicationListener} implementation shared by all platforms. */
 public class Main extends Game {
@@ -24,7 +25,8 @@ public class Main extends Game {
     float accumulator;
     public Vector3 touch;
 
-    private GameScreen gameScreen;
+    public GameScreen gameScreen;
+    public MenuScreen menuScreen;
 
     public BitmapFont largeWhiteFont;
     public BitmapFont commonWhiteFont;
@@ -44,7 +46,9 @@ public class Main extends Game {
         camera.setToOrtho(false, GameSettings.SCR_WIDTH, GameSettings.SCR_HEIGHT);
 
         gameScreen = new GameScreen(this);
-        setScreen(gameScreen);
+        menuScreen = new MenuScreen(this);
+
+        setScreen(menuScreen);
     }
 
     public void stepWorld() {

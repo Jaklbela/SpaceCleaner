@@ -18,12 +18,14 @@ public class View implements Disposable {
         this.y = y;
     }
 
-    public void draw(Batch batch) {
+    public boolean isPressed(float tx, float ty) {
+        return (tx >= x && tx <= x + width && ty >= y && ty <= y + height);
+    }
 
+    public void draw(Batch batch) {
     }
 
     @Override
     public void dispose() {
-
     }
 }
