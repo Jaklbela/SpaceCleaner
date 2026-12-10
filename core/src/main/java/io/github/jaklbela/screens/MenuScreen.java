@@ -55,7 +55,7 @@ public class MenuScreen extends ScreenAdapter {
     }
 
     private void handleInput() {
-        if (Gdx.input.isTouched()) {
+        if (Gdx.input.justTouched()) {
             mainClass.touch = mainClass.camera.unproject(
                 new Vector3(Gdx.input.getX(),
                     Gdx.input.getY(), 0)
@@ -68,7 +68,7 @@ public class MenuScreen extends ScreenAdapter {
                 Gdx.app.exit();
             }
             if (settingsButton.isPressed(mainClass.touch.x, mainClass.touch.y)) {
-                System.out.println("Go to settings screen");
+                mainClass.setScreen(mainClass.settingsScreen);
             }
         }
     }
