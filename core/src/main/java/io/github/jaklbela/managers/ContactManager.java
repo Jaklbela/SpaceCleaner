@@ -1,4 +1,4 @@
-package io.github.jaklbela;
+package io.github.jaklbela.managers;
 
 import com.badlogic.gdx.physics.box2d.Contact;
 import com.badlogic.gdx.physics.box2d.ContactImpulse;
@@ -7,6 +7,7 @@ import com.badlogic.gdx.physics.box2d.Fixture;
 import com.badlogic.gdx.physics.box2d.Manifold;
 import com.badlogic.gdx.physics.box2d.World;
 
+import io.github.jaklbela.GameSettings;
 import io.github.jaklbela.objects.GameObject;
 
 public class ContactManager {

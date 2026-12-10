@@ -26,6 +26,10 @@ public class TrashObject extends GameObject {
         return wasHit || getY() + height / 2 <= 0;
     }
 
+    public boolean isShot() {
+        return wasHit;
+    }
+
     @Override
     public void hit() {
         wasHit = true;

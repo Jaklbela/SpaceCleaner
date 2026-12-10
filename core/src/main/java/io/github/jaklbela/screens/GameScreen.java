@@ -8,7 +8,7 @@ import com.badlogic.gdx.utils.ScreenUtils;
 
 import java.util.ArrayList;
 
-import io.github.jaklbela.ContactManager;
+import io.github.jaklbela.managers.ContactManager;
 import io.github.jaklbela.GameResources;
 import io.github.jaklbela.GameSession;
 import io.github.jaklbela.GameSettings;
@@ -108,6 +108,7 @@ public class GameScreen extends ScreenAdapter {
                     GameSettings.BULLET_HEIGHT,
                     mainClass.world);
                 bulletArray.add(bullet);
+                if (mainClass.audioManager.isSoundOn) mainClass.audioManager.shootSound.play(0.8f);
             }
 
             movingBackgroundView.move();
@@ -178,6 +179,9 @@ public class GameScreen extends ScreenAdapter {
     private void updateTrash() {
         for (int i = 0; i < trashArray.size(); i++) {
             if (trashArray.get(i).hasToBeDestroyed()) {
+                if (trashArray.get(i).isShot() && mainClass.audioManager.isSoundOn) {
+                    mainClass.audioManager.explosionSound.play(0.8f);
+                }
                 mainClass.world.destroyBody(trashArray.get(i).body);
                 trashArray.remove(i--);
             }
