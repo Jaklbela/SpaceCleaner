@@ -6,8 +6,11 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.utils.ScreenUtils;
 
+import java.util.ArrayList;
+
 import io.github.jaklbela.GameResources;
 import io.github.jaklbela.Main;
+import io.github.jaklbela.managers.MemoryManager;
 import io.github.jaklbela.view.ButtonView;
 import io.github.jaklbela.view.ImageView;
 import io.github.jaklbela.view.MovingBackgroundView;
@@ -30,8 +33,8 @@ public class SettingsScreen extends ScreenAdapter {
         backgroundView = new MovingBackgroundView(GameResources.BACKGROUND_TEXTURE);
         titleView = new TextView(mainClass.largeWhiteFont, 256, 956, "Settings");
         blackoutView = new ImageView(85, 365, GameResources.MIDDLE_BACKGROUND_TEXTURE);
-        musicSettingsView = new TextView(mainClass.commonWhiteFont, 173, 717, "music " + "ON");
-        soundsSettingsView = new TextView(mainClass.commonWhiteFont, 173, 658, "sound " + "ON");
+        musicSettingsView = new TextView(mainClass.commonWhiteFont, 173, 717, "music " + translateStateToText(MemoryManager.loadMusicSettings()));
+        soundsSettingsView = new TextView(mainClass.commonWhiteFont, 173, 658, "sound " + translateStateToText(MemoryManager.loadSoundSettings()));
         clearRecordsView = new TextView(mainClass.commonWhiteFont, 173, 599, "clear records");
         returnButton = new ButtonView(
             280, 447,
@@ -74,16 +77,17 @@ public class SettingsScreen extends ScreenAdapter {
                 mainClass.setScreen(mainClass.menuScreen);
             }
             if (musicSettingsView.isPressed(mainClass.touch.x, mainClass.touch.y)) {
-                mainClass.audioManager.isMusicOn = !mainClass.audioManager.isMusicOn;
-                musicSettingsView.setText("music " + translateStateToText(mainClass.audioManager.isMusicOn));
+                MemoryManager.saveMusicSettings(!MemoryManager.loadMusicSettings());
+                musicSettingsView.setText("music " + translateStateToText(MemoryManager.loadMusicSettings()));
                 mainClass.audioManager.updateMusicFlag();
             }
             if (soundsSettingsView.isPressed(mainClass.touch.x, mainClass.touch.y)) {
-                mainClass.audioManager.isSoundOn = !mainClass.audioManager.isSoundOn;
-                soundsSettingsView.setText("sound " + translateStateToText(mainClass.audioManager.isSoundOn));
+                MemoryManager.saveSoundSettings(!MemoryManager.loadSoundSettings());
+                soundsSettingsView.setText("sound " + translateStateToText(MemoryManager.loadSoundSettings()));
             }
             if (clearRecordsView.isPressed(mainClass.touch.x, mainClass.touch.y)) {
-                System.out.println("should clear records;");
+                MemoryManager.saveTableOfRecords(new ArrayList<>());
+                clearRecordsView.setText("clear record (cleared)");
             }
         }
     }

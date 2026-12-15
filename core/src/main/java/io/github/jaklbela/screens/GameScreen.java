@@ -14,6 +14,7 @@ import io.github.jaklbela.GameSession;
 import io.github.jaklbela.GameSettings;
 import io.github.jaklbela.GameState;
 import io.github.jaklbela.Main;
+import io.github.jaklbela.managers.MemoryManager;
 import io.github.jaklbela.objects.BulletObject;
 import io.github.jaklbela.objects.ShipObject;
 import io.github.jaklbela.objects.TrashObject;
@@ -21,6 +22,7 @@ import io.github.jaklbela.view.ButtonView;
 import io.github.jaklbela.view.ImageView;
 import io.github.jaklbela.view.LivesView;
 import io.github.jaklbela.view.MovingBackgroundView;
+import io.github.jaklbela.view.RecordsListView;
 import io.github.jaklbela.view.TextView;
 
 public class GameScreen extends ScreenAdapter {
@@ -36,10 +38,14 @@ public class GameScreen extends ScreenAdapter {
     LivesView lives;
     TextView score;
     ButtonView pause;
+    RecordsListView recordsListView;
+    TextView recordTitles;
+
 
     ImageView fullBlackoutView;
     TextView pauseTextView;
     ButtonView homeButton;
+    ButtonView homeButtonFromEnd;
     ButtonView continueButton;
 
     public GameScreen(Main mainClass) {
@@ -58,6 +64,9 @@ public class GameScreen extends ScreenAdapter {
             GameSettings.SHIP_HEIGHT,
             mainClass.world);
 
+        recordsListView = new RecordsListView(mainClass.commonWhiteFont, 690);
+        recordTitles = new TextView(mainClass.largeWhiteFont, 206, 842, "Last records");
+
         movingBackgroundView = new MovingBackgroundView(GameResources.BACKGROUND_TEXTURE);
         top = new ImageView(0, 1180, GameResources.TOP_TEXTURE);
         lives = new LivesView(305, 1215);
@@ -68,6 +77,13 @@ public class GameScreen extends ScreenAdapter {
         homeButton = new ButtonView(
             138, 695,
             200, 70,
+            mainClass.commonBlackFont,
+            GameResources.SHORT_BUTTON_TEXTURE,
+            "Home"
+        );
+        homeButtonFromEnd = new ButtonView(
+            280, 365,
+            160, 70,
             mainClass.commonBlackFont,
             GameResources.SHORT_BUTTON_TEXTURE,
             "Home"
@@ -116,10 +132,12 @@ public class GameScreen extends ScreenAdapter {
             updateTrash();
             updateBullet();
             if (!ship.isAlive()) {
-                System.out.println("Game Over");
+                gameSession.endGame();
+                recordsListView.setRecords(MemoryManager.loadTableOfRecords());
             }
             lives.setLeftLives(ship.getLives());
-            score.setText("Score: " + 0);
+            gameSession.setScore();
+            score.setText("Score: " + gameSession.getScore());
         }
 
         draw();
@@ -145,6 +163,11 @@ public class GameScreen extends ScreenAdapter {
             pauseTextView.draw(mainClass.batch);
             homeButton.draw(mainClass.batch);
             continueButton.draw(mainClass.batch);
+        } else if (gameSession.state == GameState.ENDED) {
+            fullBlackoutView.draw(mainClass.batch);
+            recordsListView.draw(mainClass.batch);
+            recordTitles.draw(mainClass.batch);
+            homeButtonFromEnd.draw(mainClass.batch);
         }
 
         mainClass.batch.end();
@@ -172,6 +195,10 @@ public class GameScreen extends ScreenAdapter {
                         mainClass.setScreen(mainClass.menuScreen);
                     }
                     break;
+                case ENDED:
+                    if (homeButtonFromEnd.isPressed(mainClass.touch.x, mainClass.touch.y)) {
+                        mainClass.setScreen(mainClass.menuScreen);
+                    }
             }
         }
     }
@@ -179,8 +206,9 @@ public class GameScreen extends ScreenAdapter {
     private void updateTrash() {
         for (int i = 0; i < trashArray.size(); i++) {
             if (trashArray.get(i).hasToBeDestroyed()) {
-                if (trashArray.get(i).isShot() && mainClass.audioManager.isSoundOn) {
-                    mainClass.audioManager.explosionSound.play(0.8f);
+                if (trashArray.get(i).isShot()) {
+                    gameSession.destructionUpdate();
+                    if (mainClass.audioManager.isSoundOn) mainClass.audioManager.explosionSound.play(0.8f);
                 }
                 mainClass.world.destroyBody(trashArray.get(i).body);
                 trashArray.remove(i--);
