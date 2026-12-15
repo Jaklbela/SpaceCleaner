@@ -19,16 +19,20 @@ public class AudioManager {
         shootSound = Gdx.audio.newSound(Gdx.files.internal(GameResources.SHOOT_SOUND));
         explosionSound = Gdx.audio.newSound(Gdx.files.internal(GameResources.EXPLOSION_SOUND));
 
-        isMusicOn = true;
-        isSoundOn = true;
-
         backgroundMusic.setVolume(0.7f);
         backgroundMusic.setLooping(true);
 
-        backgroundMusic.play();
+        updateSoundFlag();
+        updateMusicFlag();
+    }
+
+    public void updateSoundFlag() {
+        isSoundOn = MemoryManager.loadSoundSettings();
     }
 
     public void updateMusicFlag() {
+        isMusicOn = MemoryManager.loadMusicSettings();
+
         if (isMusicOn) backgroundMusic.play();
         else backgroundMusic.stop();
     }
